@@ -37,6 +37,37 @@ body{min-height:100vh;background:var(--bg);font-family:'Noto Sans KR',sans-serif
 /* Genre grid */
 .section-title{font-size:16px;font-weight:900;text-align:center;margin-bottom:16px;color:var(--text-dim)}
 .genre-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* OTT grid */
+.ott-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ott-btn{
+  background:var(--card);border:2px solid var(--border);border-radius:16px;
+  padding:20px 12px;text-align:center;cursor:pointer;touch-action:manipulation;
+  transition:all 0.25s;-webkit-appearance:none;position:relative;overflow:hidden;
+}
+.ott-btn:active{transform:scale(0.95)}
+.ott-emoji{font-size:32px;display:block;margin-bottom:6px;pointer-events:none}
+.ott-label{font-size:14px;font-weight:900;pointer-events:none;display:block}
+.ott-desc{font-size:10px;color:var(--text-muted);pointer-events:none;margin-top:2px;display:block}
+.ott-netflix{border-color:rgba(229,9,20,0.4);background:linear-gradient(135deg,rgba(229,9,20,0.08),var(--card))}
+.ott-netflix:active{border-color:var(--red);background:rgba(229,9,20,0.15)}
+.ott-netflix .ott-label{color:#E50914}
+.ott-disney{border-color:rgba(17,60,207,0.4);background:linear-gradient(135deg,rgba(17,60,207,0.08),var(--card))}
+.ott-disney:active{border-color:#113CCF;background:rgba(17,60,207,0.15)}
+.ott-disney .ott-label{color:#6B9FFF}
+.ott-watcha{border-color:rgba(255,7,110,0.4);background:linear-gradient(135deg,rgba(255,7,110,0.08),var(--card))}
+.ott-watcha:active{border-color:#FF076E;background:rgba(255,7,110,0.15)}
+.ott-watcha .ott-label{color:#FF076E}
+.ott-wavve{border-color:rgba(0,180,255,0.4);background:linear-gradient(135deg,rgba(0,180,255,0.08),var(--card))}
+.ott-wavve:active{border-color:#00B4FF;background:rgba(0,180,255,0.15)}
+.ott-wavve .ott-label{color:#00B4FF}
+.ott-coupang{border-color:rgba(255,84,56,0.4);background:linear-gradient(135deg,rgba(255,84,56,0.08),var(--card))}
+.ott-coupang:active{border-color:#FF5438;background:rgba(255,84,56,0.15)}
+.ott-coupang .ott-label{color:#FF5438}
+.ott-all{border-color:rgba(245,197,24,0.4);background:linear-gradient(135deg,rgba(245,197,24,0.06),var(--card))}
+.ott-all:active{border-color:var(--gold);background:rgba(245,197,24,0.12)}
+.ott-all .ott-label{color:var(--gold)}
+
 .genre-btn{
   background:var(--card);border:1px solid var(--border);border-radius:14px;
   padding:18px 8px;text-align:center;cursor:pointer;touch-action:manipulation;
@@ -98,6 +129,7 @@ body{min-height:100vh;background:var(--bg);font-family:'Noto Sans KR',sans-serif
 .chip-gold{background:rgba(245,197,24,0.15);color:var(--gold)}
 .chip-red{background:rgba(229,9,20,0.15);color:#FF6B6B}
 .chip-cyan{background:rgba(0,212,255,0.12);color:var(--cyan)}
+.chip-gold{background:rgba(245,197,24,0.15);color:var(--gold)}
 .detail-rating{display:flex;align-items:center;gap:6px;margin-top:8px}
 .big-star{color:var(--gold);font-size:18px}
 .big-rating{font-size:20px;font-weight:900;color:var(--gold);font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
@@ -167,7 +199,21 @@ body{min-height:100vh;background:var(--bg);font-family:'Noto Sans KR',sans-serif
 </div>
 
 <div id="step0" class="slide-in">
+<p class="section-title">📺 어디서 볼까요?</p>
+<p style="font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:16px">OTT 플랫폼을 선택하면 거기서 볼 수 있는 영화만 추천해요!</p>
+<div class="ott-grid">
+<div class="ott-btn ott-netflix" onclick="pickOTT(8,'넷플릭스')"><span class="ott-emoji">🔴</span><span class="ott-label">넷플릭스</span><span class="ott-desc">Netflix</span></div>
+<div class="ott-btn ott-disney" onclick="pickOTT(337,'디즈니+')"><span class="ott-emoji">🏰</span><span class="ott-label">디즈니+</span><span class="ott-desc">Disney+</span></div>
+<div class="ott-btn ott-watcha" onclick="pickOTT(97,'왓챠')"><span class="ott-emoji">🎬</span><span class="ott-label">왓챠</span><span class="ott-desc">Watcha</span></div>
+<div class="ott-btn ott-wavve" onclick="pickOTT(356,'웨이브')"><span class="ott-emoji">🌊</span><span class="ott-label">웨이브</span><span class="ott-desc">Wavve</span></div>
+<div class="ott-btn ott-coupang" onclick="pickOTT(2100,'쿠팡플레이')"><span class="ott-emoji">🚀</span><span class="ott-label">쿠팡플레이</span><span class="ott-desc">Coupang Play</span></div>
+<div class="ott-btn ott-all" onclick="pickOTT(0,'전체')"><span class="ott-emoji">🍿</span><span class="ott-label">상관없음</span><span class="ott-desc">모든 영화</span></div>
+</div>
+</div>
+
+<div id="step1" class="hidden">
 <p class="section-title">🍿 장르를 골라주세요!</p>
+<p id="ottBadge" style="text-align:center;margin-bottom:14px"></p>
 <div class="genre-grid">
 <div class="genre-btn" onclick="pickGenre(28,'액션')"><span class="genre-emoji">💥</span><span class="genre-label">액션</span></div>
 <div class="genre-btn" onclick="pickGenre(35,'코미디')"><span class="genre-emoji">😂</span><span class="genre-label">코미디</span></div>
@@ -182,11 +228,12 @@ body{min-height:100vh;background:var(--bg);font-family:'Noto Sans KR',sans-serif
 <div class="genre-btn" onclick="pickGenre(99,'다큐')"><span class="genre-emoji">📹</span><span class="genre-label">다큐</span></div>
 <div class="genre-btn" onclick="pickGenre(10752,'전쟁')"><span class="genre-emoji">⚔️</span><span class="genre-label">전쟁</span></div>
 </div>
+<button class="back-link" onclick="goStep(0)">← OTT 다시 고르기</button>
 </div>
 
-<div id="step1" class="hidden"><div class="loading-area"><div class="film-reel">🎞️</div><p class="loading-text">영화를 고르는 중...</p><div class="loading-bar"><div class="loading-fill"></div></div></div></div>
-<div id="step2" class="hidden"></div>
+<div id="step2" class="hidden"><div class="loading-area"><div class="film-reel">🎞️</div><p class="loading-text">영화를 고르는 중...</p><div class="loading-bar"><div class="loading-fill"></div></div></div></div>
 <div id="step3" class="hidden"></div>
+<div id="step4" class="hidden"></div>
 </div>
 
 <script>
@@ -194,42 +241,67 @@ body{min-height:100vh;background:var(--bg);font-family:'Noto Sans KR',sans-serif
 
 var API_KEY='a885ae64945051da47d708342b90597f';
 var IMG_BASE='https://image.tmdb.org/t/p/';
-var curGenre='',curGenreName='',curMovies=[];
+var curOTT=0,curOTTName='',curGenre='',curGenreName='',curMovies=[];
 
-function goStep(n){for(var i=0;i<=3;i++)document.getElementById('step'+i).className=(i===n)?'slide-in':'hidden';window.scrollTo(0,0);}
+function goStep(n){for(var i=0;i<=4;i++)document.getElementById('step'+i).className=(i===n)?'slide-in':'hidden';window.scrollTo(0,0);}
+
+function pickOTT(id,name){
+  curOTT=id;curOTTName=name;
+  // OTT 뱃지 표시
+  if(id>0){
+    document.getElementById('ottBadge').innerHTML='<span style="font-size:12px;padding:4px 14px;border-radius:10px;background:rgba(229,9,20,0.12);color:var(--red);font-weight:700">📺 '+name+' 에서 볼 수 있는 영화</span>';
+  } else {
+    document.getElementById('ottBadge').innerHTML='<span style="font-size:12px;padding:4px 14px;border-radius:10px;background:rgba(245,197,24,0.12);color:var(--gold);font-weight:700">🍿 모든 영화에서 추천</span>';
+  }
+  goStep(1);
+}
 
 function pickGenre(id,name){
   curGenre=id;curGenreName=name;
-  goStep(1);
-  // 랜덤 페이지로 다양한 영화 노출
-  var page=Math.floor(Math.random()*10)+1;
-  fetch('https://api.themoviedb.org/3/discover/movie?api_key='+API_KEY+'&language=ko-KR&sort_by=popularity.desc&with_genres='+id+'&page='+page+'&vote_count.gte=100')
+  goStep(2);
+  var page=Math.floor(Math.random()*5)+1;
+  var url='https://api.themoviedb.org/3/discover/movie?api_key='+API_KEY+'&language=ko-KR&sort_by=popularity.desc&with_genres='+id+'&page='+page+'&vote_count.gte=50';
+  // OTT 필터 추가
+  if(curOTT>0){
+    url+='&with_watch_providers='+curOTT+'&watch_region=KR';
+  }
+  fetch(url)
   .then(function(r){return r.json();})
   .then(function(data){
     if(!data.results||data.results.length===0){
-      // fallback to page 1
-      return fetch('https://api.themoviedb.org/3/discover/movie?api_key='+API_KEY+'&language=ko-KR&sort_by=popularity.desc&with_genres='+id+'&page=1&vote_count.gte=100').then(function(r){return r.json();});
+      // fallback page 1
+      var url2='https://api.themoviedb.org/3/discover/movie?api_key='+API_KEY+'&language=ko-KR&sort_by=popularity.desc&with_genres='+id+'&page=1&vote_count.gte=50';
+      if(curOTT>0)url2+='&with_watch_providers='+curOTT+'&watch_region=KR';
+      return fetch(url2).then(function(r){return r.json();});
     }
     return data;
   })
   .then(function(data){
     var all=data.results||[];
-    // 셔플해서 5개 선택
     for(var i=all.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=all[i];all[i]=all[j];all[j]=t;}
     curMovies=all.slice(0,5);
-    setTimeout(function(){renderMovies();goStep(2);},1200);
+    setTimeout(function(){renderMovies();goStep(3);},1200);
   })
   .catch(function(){
     setTimeout(function(){
-      document.getElementById('step2').innerHTML='<div class="error-box"><div class="error-emoji">😢</div><p class="error-text">영화 정보를 불러오지 못했어요.<br>인터넷 연결을 확인해주세요.</p><button class="action-btn btn-red" onclick="goStep(0)">다시 시도</button></div>';
-      goStep(2);
+      document.getElementById('step3').innerHTML='<div class="error-box"><div class="error-emoji">😢</div><p class="error-text">영화 정보를 불러오지 못했어요.<br>인터넷 연결을 확인해주세요.</p><button class="action-btn btn-red" onclick="goStep(0)">다시 시도</button></div>';
+      goStep(3);
     },1000);
   });
 }
 
 function renderMovies(){
   var h='<div class="slide-in">';
-  h+='<p class="section-title">'+curGenreName+' 영화 추천 🎬</p>';
+  var titleExtra=curOTT>0?' · '+curOTTName:'';
+  h+='<p class="section-title">'+curGenreName+titleExtra+' 추천 🎬</p>';
+  if(curMovies.length===0){
+    h+='<div class="error-box"><div class="error-emoji">🤔</div><p class="error-text">'+curOTTName+'에서 '+curGenreName+' 장르 영화를 찾지 못했어요.<br>다른 장르나 OTT를 선택해보세요!</p></div>';
+    h+='<button class="action-btn btn-gold" onclick="goStep(1)">← 다른 장르 고르기</button>';
+    h+='<button class="action-btn btn-outline" onclick="goStep(0)">← OTT 다시 고르기</button>';
+    h+='</div>';
+    document.getElementById('step3').innerHTML=h;
+    return;
+  }
   for(var i=0;i<curMovies.length;i++){
     var m=curMovies[i];
     var year=m.release_date?m.release_date.substring(0,4):'';
@@ -245,15 +317,16 @@ function renderMovies(){
     h+='</div>';
     h+='<div class="movie-info">';
     h+='<div class="movie-title">'+m.title+'</div>';
-    h+='<div class="movie-year">'+year+'</div>';
+    h+='<div class="movie-year">'+year+(curOTT>0?' · '+curOTTName:'')+'</div>';
     h+='<div class="movie-rating"><span class="star">★</span><span class="rating-num">'+rating+'</span><span class="rating-count"> / 10</span></div>';
     h+='<div class="movie-overview">'+overview+'</div>';
     h+='</div></div>';
   }
   h+='<button class="action-btn btn-gold" onclick="pickGenre(curGenre,curGenreName)">🔄 다른 '+curGenreName+' 영화 보기</button>';
-  h+='<button class="action-btn btn-outline" onclick="goStep(0)">← 장르 다시 고르기</button>';
+  h+='<button class="action-btn btn-outline" onclick="goStep(1)">← 장르 다시 고르기</button>';
+  h+='<button class="back-link" onclick="goStep(0)">OTT 다시 고르기</button>';
   h+='</div>';
-  document.getElementById('step2').innerHTML=h;
+  document.getElementById('step3').innerHTML=h;
 }
 
 function showDetail(idx){
@@ -267,13 +340,11 @@ function showDetail(idx){
   var original=m.original_title||'';
 
   var h='<div class="slide-in">';
-  // Backdrop
   h+='<div class="detail-backdrop">';
   if(backdrop)h+='<img src="'+backdrop+'" alt="">';
   else h+='<div style="width:100%;height:100%;background:linear-gradient(135deg,#1a1a2e,#16213e)"></div>';
   h+='<div class="overlay"></div></div>';
 
-  // Poster + Info
   h+='<div class="detail-poster-wrap">';
   h+='<div class="detail-poster">';
   if(poster)h+='<img src="'+poster+'" alt="'+m.title+'">';
@@ -285,22 +356,20 @@ function showDetail(idx){
   h+='<div class="detail-meta">';
   if(year)h+='<span class="meta-chip chip-cyan">'+year+'</span>';
   h+='<span class="meta-chip chip-red">'+curGenreName+'</span>';
+  if(curOTT>0)h+='<span class="meta-chip chip-gold">'+curOTTName+'</span>';
   if(m.adult)h+='<span class="meta-chip chip-red">19+</span>';
   h+='</div>';
   h+='<div class="detail-rating"><span class="big-star">★</span><span class="big-rating">'+rating+'</span><span class="detail-votes"> ('+votes+'명 평가)</span></div>';
   h+='</div></div>';
 
-  // Overview
   h+='<div class="detail-block"><div class="block-label">📖 줄거리</div>';
   h+='<div class="overview-text">'+overview+'</div></div>';
 
-  // 개봉일
   if(m.release_date){
     h+='<div class="detail-block"><div class="block-label">📅 개봉일</div>';
     h+='<div style="font-size:13px;color:var(--text-dim)">'+m.release_date+'</div></div>';
   }
 
-  // Search links
   h+='<div class="detail-block"><div class="block-label">🔍 더 알아보기</div>';
   h+='<div class="search-links">';
   h+='<a href="https://search.naver.com/search.naver?query='+encodeURIComponent(m.title+' 영화')+'" target="_blank" rel="noopener" class="search-link link-naver">네이버</a>';
@@ -308,11 +377,11 @@ function showDetail(idx){
   h+='<a href="https://search.naver.com/search.naver?query='+encodeURIComponent(m.title+' 후기 리뷰')+'" target="_blank" rel="noopener" class="search-link link-watcha">리뷰</a>';
   h+='</div></div>';
 
-  h+='<button class="action-btn btn-red" style="margin-top:20px" onclick="goStep(2)">← 목록으로</button>';
-  h+='<button class="back-link" onclick="goStep(0)">장르 다시 고르기</button>';
+  h+='<button class="action-btn btn-red" style="margin-top:20px" onclick="goStep(3)">← 목록으로</button>';
+  h+='<button class="back-link" onclick="goStep(0)">처음부터 다시</button>';
   h+='</div>';
-  document.getElementById('step3').innerHTML=h;
-  goStep(3);
+  document.getElementById('step4').innerHTML=h;
+  goStep(4);
 }
 </script>
 </body>
