@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta property="og:title" content="🎬 오늘 뭐 볼까?">
+<meta property="og:description" content="장르별 영화 추천 - 포스터, 평점, 줄거리까지!">
+<title>오늘 뭐 볼까?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+:root{
+  --bg:#0A0A0F;--bg2:#12121A;--card:#1A1A26;--card-hover:#222233;
+  --gold:#F5C518;--gold-dim:#C9A30A;--red:#E50914;--red-glow:rgba(229,9,20,0.3);
+  --cyan:#00D4FF;--cyan-glow:rgba(0,212,255,0.2);
+  --text:#F0F0F0;--text-dim:#8899AA;--text-muted:#556677;
+  --border:rgba(255,255,255,0.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:var(--bg);font-family:'Noto Sans KR',sans-serif;color:var(--text);overflow-x:hidden}
+
+/* Ambient */
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0}
+.ambient::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(229,9,20,0.06) 0%,transparent 70%);top:-15%;right:-10%;animation:drift1 20s ease-in-out infinite}
+.ambient::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,0.04) 0%,transparent 70%);bottom:5%;left:-10%;animation:drift2 25s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,50px)}}
+@keyframes drift2{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-40px)}}
+
+.container{max-width:460px;margin:0 auto;padding:16px 18px 50px;position:relative;z-index:1}
+
+/* Header */
+.header{text-align:center;padding:24px 0 16px}
+.header-icon{font-size:48px;margin-bottom:4px;filter:drop-shadow(0 0 20px var(--red-glow))}
+.header-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:3px;color:var(--text);line-height:1}
+.header-title span{color:var(--red)}
+.header-sub{font-size:12px;color:var(--text-muted);margin-top:6px;letter-spacing:1px}
+
+/* Genre grid */
+.section-title{font-size:16px;font-weight:900;text-align:center;margin-bottom:16px;color:var(--text-dim)}
+.genre-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.genre-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:18px 8px;text-align:center;cursor:pointer;touch-action:manipulation;
+  transition:all 0.25s;-webkit-appearance:none;position:relative;overflow:hidden;
+}
+.genre-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.03));pointer-events:none}
+.genre-btn:active{transform:scale(0.95);border-color:var(--gold);background:rgba(245,197,24,0.08)}
+.genre-emoji{font-size:28px;display:block;margin-bottom:4px;pointer-events:none}
+.genre-label{font-size:12px;font-weight:700;color:var(--text-dim);pointer-events:none}
+
+/* Loading */
+.loading-area{text-align:center;padding:60px 0}
+.film-reel{font-size:56px;display:inline-block;animation:reelSpin 1s linear infinite}
+@keyframes reelSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--text-muted);margin-top:16px}
+.loading-bar{width:160px;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;margin:12px auto;overflow:hidden}
+.loading-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:2px;animation:loadAnim 1.5s ease forwards}
+@keyframes loadAnim{0%{width:0}60%{width:80%}100%{width:100%}}
+
+/* Movie cards */
+.movie-card{
+  background:var(--card);border-radius:16px;overflow:hidden;
+  margin-bottom:14px;cursor:pointer;touch-action:manipulation;
+  transition:all 0.25s;border:1px solid var(--border);
+  display:flex;gap:14px;padding:0;
+}
+.movie-card:active{transform:scale(0.98);border-color:rgba(245,197,24,0.3)}
+.movie-poster{width:90px;min-height:135px;background:var(--bg2);flex-shrink:0;position:relative;overflow:hidden}
+.movie-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.movie-poster .no-img{display:flex;align-items:center;justify-content:center;height:100%;font-size:36px;color:var(--text-muted)}
+.movie-rank{
+  position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:6px;
+  background:var(--red);color:#fff;font-size:12px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;letter-spacing:0;
+}
+.movie-info{padding:14px 14px 14px 0;flex:1;display:flex;flex-direction:column;justify-content:center}
+.movie-title{font-size:15px;font-weight:900;color:var(--text);margin-bottom:4px;line-height:1.3}
+.movie-year{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.movie-rating{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.star{color:var(--gold);font-size:13px}
+.rating-num{font-size:13px;font-weight:700;color:var(--gold)}
+.rating-count{font-size:10px;color:var(--text-muted)}
+.movie-overview{font-size:11px;color:var(--text-dim);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Detail page */
+.detail-backdrop{width:calc(100% + 36px);margin:-16px -18px 0;height:220px;position:relative;overflow:hidden}
+.detail-backdrop img{width:100%;height:100%;object-fit:cover;filter:brightness(0.5)}
+.detail-backdrop .overlay{position:absolute;inset:0;background:linear-gradient(0deg,var(--bg) 0%,transparent 60%)}
+.detail-poster-wrap{display:flex;gap:16px;margin-top:-60px;position:relative;z-index:2}
+.detail-poster{width:120px;height:180px;border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.6);flex-shrink:0;border:2px solid rgba(255,255,255,0.1)}
+.detail-poster img{width:100%;height:100%;object-fit:cover}
+.detail-poster .no-img{display:flex;align-items:center;justify-content:center;height:100%;font-size:48px;background:var(--card)}
+.detail-header-info{padding-top:68px;flex:1}
+.detail-title{font-size:20px;font-weight:900;line-height:1.3;margin-bottom:4px}
+.detail-original{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.detail-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.meta-chip{font-size:10px;padding:3px 10px;border-radius:8px;font-weight:700}
+.chip-gold{background:rgba(245,197,24,0.15);color:var(--gold)}
+.chip-red{background:rgba(229,9,20,0.15);color:#FF6B6B}
+.chip-cyan{background:rgba(0,212,255,0.12);color:var(--cyan)}
+.detail-rating{display:flex;align-items:center;gap:6px;margin-top:8px}
+.big-star{color:var(--gold);font-size:18px}
+.big-rating{font-size:20px;font-weight:900;color:var(--gold);font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
+.detail-votes{font-size:11px;color:var(--text-muted)}
+
+.detail-block{margin-top:20px}
+.block-label{font-size:13px;font-weight:900;color:var(--text-dim);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.overview-text{font-size:14px;line-height:1.8;color:var(--text-dim)}
+
+/* Buttons */
+.action-btn{
+  display:block;width:100%;padding:16px;border-radius:14px;
+  border:none;font-size:15px;font-weight:700;cursor:pointer;
+  touch-action:manipulation;-webkit-appearance:none;margin-top:14px;
+  transition:all 0.2s;font-family:inherit;text-align:center;text-decoration:none;
+}
+.action-btn:active{transform:scale(0.98)}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 4px 20px var(--red-glow)}
+.btn-gold{background:var(--gold);color:#000;box-shadow:0 4px 20px rgba(245,197,24,0.3)}
+.btn-outline{background:transparent;color:var(--text-dim);border:1px solid var(--border)}
+.back-link{display:block;text-align:center;margin-top:12px;color:var(--text-muted);font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;border:none;background:none;-webkit-appearance:none;padding:8px;font-family:inherit}
+
+/* Search links */
+.search-links{display:flex;gap:8px;margin-top:14px}
+.search-link{
+  flex:1;padding:12px 8px;border-radius:12px;font-size:12px;font-weight:700;
+  text-align:center;text-decoration:none;touch-action:manipulation;
+  transition:all 0.2s;display:block;
+}
+.search-link:active{transform:scale(0.97)}
+.link-naver{background:#03C75A;color:#fff}
+.link-youtube{background:#FF0000;color:#fff}
+.link-watcha{background:#FF0558;color:#fff}
+
+/* Animations */
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.slide-in{animation:slideUp 0.35s ease-out}
+.hidden{display:none}
+
+/* Kakao */
+.kakao-guide{display:none;min-height:100vh;background:var(--bg);font-family:'Noto Sans KR',sans-serif;color:var(--text);align-items:center;justify-content:center;text-align:center;padding:20px;flex-direction:column}
+
+/* Error */
+.error-box{text-align:center;padding:40px 0}
+.error-emoji{font-size:48px;margin-bottom:12px}
+.error-text{font-size:14px;color:var(--text-muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+
+<div id="kakao-guide" class="kakao-guide">
+<div style="font-size:56px;margin-bottom:12px">🎬</div>
+<h2 style="font-size:22px;font-weight:900;margin-bottom:8px">오늘 뭐 볼까?</h2>
+<p style="font-size:14px;color:var(--text-muted);margin-bottom:28px;line-height:1.6">카카오톡에서는 일부 기능이 제한돼요!<br>Safari에서 열어주세요 🍿</p>
+<div style="background:var(--card);border-radius:16px;padding:24px 20px;max-width:300px;width:100%;border:1px solid var(--border)">
+<p style="font-size:15px;font-weight:700;margin-bottom:12px;color:var(--red)">Safari로 여는 방법</p>
+<p style="font-size:14px;color:var(--text-muted);line-height:2;margin:0">화면 하단 오른쪽<br><span style="font-size:24px">⬆️</span> 공유 버튼 터치<br>→ <b>"Safari로 열기"</b> 선택!</p>
+</div>
+</div>
+
+<div id="app" class="container">
+<div class="header">
+<div class="header-icon">🎬</div>
+<h1 class="header-title">오늘 뭐 <span>볼</span>까?</h1>
+<p class="header-sub">장르별 영화 추천 · 포스터 · 평점 · 줄거리</p>
+</div>
+
+<div id="step0" class="slide-in">
+<p class="section-title">🍿 장르를 골라주세요!</p>
+<div class="genre-grid">
+<div class="genre-btn" onclick="pickGenre(28,'액션')"><span class="genre-emoji">💥</span><span class="genre-label">액션</span></div>
+<div class="genre-btn" onclick="pickGenre(35,'코미디')"><span class="genre-emoji">😂</span><span class="genre-label">코미디</span></div>
+<div class="genre-btn" onclick="pickGenre(27,'공포')"><span class="genre-emoji">👻</span><span class="genre-label">공포</span></div>
+<div class="genre-btn" onclick="pickGenre(10749,'로맨스')"><span class="genre-emoji">💕</span><span class="genre-label">로맨스</span></div>
+<div class="genre-btn" onclick="pickGenre(878,'SF')"><span class="genre-emoji">🚀</span><span class="genre-label">SF</span></div>
+<div class="genre-btn" onclick="pickGenre(53,'스릴러')"><span class="genre-emoji">🔪</span><span class="genre-label">스릴러</span></div>
+<div class="genre-btn" onclick="pickGenre(16,'애니메이션')"><span class="genre-emoji">🎨</span><span class="genre-label">애니메이션</span></div>
+<div class="genre-btn" onclick="pickGenre(18,'드라마')"><span class="genre-emoji">🎭</span><span class="genre-label">드라마</span></div>
+<div class="genre-btn" onclick="pickGenre(14,'판타지')"><span class="genre-emoji">🧙</span><span class="genre-label">판타지</span></div>
+<div class="genre-btn" onclick="pickGenre(80,'범죄')"><span class="genre-emoji">🕵️</span><span class="genre-label">범죄</span></div>
+<div class="genre-btn" onclick="pickGenre(99,'다큐')"><span class="genre-emoji">📹</span><span class="genre-label">다큐</span></div>
+<div class="genre-btn" onclick="pickGenre(10752,'전쟁')"><span class="genre-emoji">⚔️</span><span class="genre-label">전쟁</span></div>
+</div>
+</div>
+
+<div id="step1" class="hidden"><div class="loading-area"><div class="film-reel">🎞️</div><p class="loading-text">영화를 고르는 중...</p><div class="loading-bar"><div class="loading-fill"></div></div></div></div>
+<div id="step2" class="hidden"></div>
+<div id="step3" class="hidden"></div>
+</div>
+
+<script>
+(function(){var u=navigator.userAgent||navigator.vendor||'';if(/KAKAOTALK/i.test(u)&&/iPhone|iPad|iPod/i.test(u)){document.getElementById('kakao-guide').style.display='flex';document.getElementById('app').style.display='none';}else if(/KAKAOTALK/i.test(u)){location.replace('kakaotalk://web/openExternal?url='+encodeURIComponent(location.href));}})();
+
+var API_KEY='a885ae64945051da47d708342b90597f';
+var IMG_BASE='https://image.tmdb.org/t/p/';
+var curGenre='',curGenreName='',curMovies=[];
+
+function goStep(n){for(var i=0;i<=3;i++)document.getElementById('step'+i).className=(i===n)?'slide-in':'hidden';window.scrollTo(0,0);}
+
+function pickGenre(id,name){
+  curGenre=id;curGenreName=name;
+  goStep(1);
+  // 랜덤 페이지로 다양한 영화 노출
+  var page=Math.floor(Math.random()*10)+1;
+  fetch('https://api.themoviedb.org/3/discover/movie?api_key='+API_KEY+'&language=ko-KR&sort_by=popularity.desc&with_genres='+id+'&page='+page+'&vote_count.gte=100')
+  .then(function(r){return r.json();})
+  .then(function(data){
+    if(!data.results||data.results.length===0){
+      // fallback to page 1
+      return fetch('https://api.themoviedb.org/3/discover/movie?api_key='+API_KEY+'&language=ko-KR&sort_by=popularity.desc&with_genres='+id+'&page=1&vote_count.gte=100').then(function(r){return r.json();});
+    }
+    return data;
+  })
+  .then(function(data){
+    var all=data.results||[];
+    // 셔플해서 5개 선택
+    for(var i=all.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=all[i];all[i]=all[j];all[j]=t;}
+    curMovies=all.slice(0,5);
+    setTimeout(function(){renderMovies();goStep(2);},1200);
+  })
+  .catch(function(){
+    setTimeout(function(){
+      document.getElementById('step2').innerHTML='<div class="error-box"><div class="error-emoji">😢</div><p class="error-text">영화 정보를 불러오지 못했어요.<br>인터넷 연결을 확인해주세요.</p><button class="action-btn btn-red" onclick="goStep(0)">다시 시도</button></div>';
+      goStep(2);
+    },1000);
+  });
+}
+
+function renderMovies(){
+  var h='<div class="slide-in">';
+  h+='<p class="section-title">'+curGenreName+' 영화 추천 🎬</p>';
+  for(var i=0;i<curMovies.length;i++){
+    var m=curMovies[i];
+    var year=m.release_date?m.release_date.substring(0,4):'';
+    var rating=m.vote_average?m.vote_average.toFixed(1):'?';
+    var poster=m.poster_path?IMG_BASE+'w185'+m.poster_path:'';
+    var overview=m.overview||'줄거리 정보가 없습니다.';
+    if(overview.length>60)overview=overview.substring(0,60)+'...';
+    h+='<div class="movie-card" onclick="showDetail('+i+')">';
+    h+='<div class="movie-poster">';
+    if(poster)h+='<img src="'+poster+'" alt="'+m.title+'" loading="lazy">';
+    else h+='<div class="no-img">🎬</div>';
+    h+='<div class="movie-rank">'+(i+1)+'</div>';
+    h+='</div>';
+    h+='<div class="movie-info">';
+    h+='<div class="movie-title">'+m.title+'</div>';
+    h+='<div class="movie-year">'+year+'</div>';
+    h+='<div class="movie-rating"><span class="star">★</span><span class="rating-num">'+rating+'</span><span class="rating-count"> / 10</span></div>';
+    h+='<div class="movie-overview">'+overview+'</div>';
+    h+='</div></div>';
+  }
+  h+='<button class="action-btn btn-gold" onclick="pickGenre(curGenre,curGenreName)">🔄 다른 '+curGenreName+' 영화 보기</button>';
+  h+='<button class="action-btn btn-outline" onclick="goStep(0)">← 장르 다시 고르기</button>';
+  h+='</div>';
+  document.getElementById('step2').innerHTML=h;
+}
+
+function showDetail(idx){
+  var m=curMovies[idx];
+  var year=m.release_date?m.release_date.substring(0,4):'';
+  var rating=m.vote_average?m.vote_average.toFixed(1):'?';
+  var votes=m.vote_count?m.vote_count.toLocaleString():'0';
+  var poster=m.poster_path?IMG_BASE+'w342'+m.poster_path:'';
+  var backdrop=m.backdrop_path?IMG_BASE+'w780'+m.backdrop_path:'';
+  var overview=m.overview||'줄거리 정보가 아직 등록되지 않았습니다.';
+  var original=m.original_title||'';
+
+  var h='<div class="slide-in">';
+  // Backdrop
+  h+='<div class="detail-backdrop">';
+  if(backdrop)h+='<img src="'+backdrop+'" alt="">';
+  else h+='<div style="width:100%;height:100%;background:linear-gradient(135deg,#1a1a2e,#16213e)"></div>';
+  h+='<div class="overlay"></div></div>';
+
+  // Poster + Info
+  h+='<div class="detail-poster-wrap">';
+  h+='<div class="detail-poster">';
+  if(poster)h+='<img src="'+poster+'" alt="'+m.title+'">';
+  else h+='<div class="no-img">🎬</div>';
+  h+='</div>';
+  h+='<div class="detail-header-info">';
+  h+='<div class="detail-title">'+m.title+'</div>';
+  if(original&&original!==m.title)h+='<div class="detail-original">'+original+'</div>';
+  h+='<div class="detail-meta">';
+  if(year)h+='<span class="meta-chip chip-cyan">'+year+'</span>';
+  h+='<span class="meta-chip chip-red">'+curGenreName+'</span>';
+  if(m.adult)h+='<span class="meta-chip chip-red">19+</span>';
+  h+='</div>';
+  h+='<div class="detail-rating"><span class="big-star">★</span><span class="big-rating">'+rating+'</span><span class="detail-votes"> ('+votes+'명 평가)</span></div>';
+  h+='</div></div>';
+
+  // Overview
+  h+='<div class="detail-block"><div class="block-label">📖 줄거리</div>';
+  h+='<div class="overview-text">'+overview+'</div></div>';
+
+  // 개봉일
+  if(m.release_date){
+    h+='<div class="detail-block"><div class="block-label">📅 개봉일</div>';
+    h+='<div style="font-size:13px;color:var(--text-dim)">'+m.release_date+'</div></div>';
+  }
+
+  // Search links
+  h+='<div class="detail-block"><div class="block-label">🔍 더 알아보기</div>';
+  h+='<div class="search-links">';
+  h+='<a href="https://search.naver.com/search.naver?query='+encodeURIComponent(m.title+' 영화')+'" target="_blank" rel="noopener" class="search-link link-naver">네이버</a>';
+  h+='<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(m.title+' 예고편')+'" target="_blank" rel="noopener" class="search-link link-youtube">예고편</a>';
+  h+='<a href="https://search.naver.com/search.naver?query='+encodeURIComponent(m.title+' 후기 리뷰')+'" target="_blank" rel="noopener" class="search-link link-watcha">리뷰</a>';
+  h+='</div></div>';
+
+  h+='<button class="action-btn btn-red" style="margin-top:20px" onclick="goStep(2)">← 목록으로</button>';
+  h+='<button class="back-link" onclick="goStep(0)">장르 다시 고르기</button>';
+  h+='</div>';
+  document.getElementById('step3').innerHTML=h;
+  goStep(3);
+}
+</script>
+</body>
+</html>
